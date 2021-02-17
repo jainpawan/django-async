@@ -59,6 +59,7 @@ class StatBaseCommand(BaseCommand):
             self._stats()
         except Exception:
             self._stats(success=False)
+            raise
 
 def push_statsd(func):
     # This function is what we "replace" hello with
