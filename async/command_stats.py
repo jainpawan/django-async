@@ -40,7 +40,10 @@ class StatBaseCommand(BaseCommand):
         """
         parser = self.create_parser(argv[0], argv[1])
         options, args = parser.parse_args(argv[2:])
-        self.command = options.filter
+        if hasattr(options,'filter'):
+            self.command = options.filter
+        else:
+            self.command = argv[1]
         super(StatBaseCommand, self).run_from_argv(argv)
 
     def execute(self, *args, **options):
@@ -56,6 +59,7 @@ class StatBaseCommand(BaseCommand):
             self._stats()
         except Exception:
             self._stats(success=False)
+            raise
 
 def push_statsd(func):
     # This function is what we "replace" hello with
