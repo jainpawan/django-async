@@ -232,7 +232,7 @@ class Job(models.Model):
                 self.save()
                 sbc._stats(success=True, stats_type="execute")
                 return result
-            return transaction.commit_on_success(execute)()
+            return transaction.atomic(execute)()
         except Exception, exception:
             self.started = None
             errors = 1 + self.errors.count()
@@ -263,7 +263,7 @@ class Job(models.Model):
                 Error.objects.create(job=self, exception=repr(exception),
                     traceback=format_exc())
                 self.save()
-            transaction.commit_on_success(record)()
+            transaction.atomic(record)()
             sbc._stats(success=False, stats_type="execute")
             raise
 
