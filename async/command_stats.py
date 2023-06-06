@@ -39,9 +39,9 @@ class StatBaseCommand(BaseCommand):
         Just getting command name
         """
         parser = self.create_parser(argv[0], argv[1])
-        options, args = parser.parse_args(argv[2:])
-        if hasattr(options,'filter'):
-            self.command = options.filter
+        namespace = parser.parse_args(argv[2:])
+        if hasattr(namespace,'filter'):
+            self.command = namespace.filter
         else:
             self.command = argv[1]
         super(StatBaseCommand, self).run_from_argv(argv)
