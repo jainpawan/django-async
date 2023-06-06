@@ -137,19 +137,29 @@ class Command(StatBaseCommand):
         Invoke using:
             python manage.py flush_queue
     """
-    option_list = StatBaseCommand.option_list + (
-        make_option('--jobs', '-j', dest='jobs',
-            help='The maximum number of jobs to run'),
-        make_option('--which', '-w', dest='which',
-            help='The worker ID number'),
-        make_option('--outof', '-o', dest='outof',
-            help='How many workers there are'),
-        make_option('--filter', '-f', dest='filter',
-            help='Filter jobs by fully qualified name'),
-        make_option('--min_priority', '-p', dest='min_priority',
-            help='pick jobs with priority greater than min_priority'),
-    )
     help = 'Does a single pass over the asynchronous queue'
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--jobs', '-j', dest='jobs',
+            help='The maximum number of jobs to run'
+        )
+        parser.add_argument(
+           '--which', '-w', dest='which',
+            help='The worker ID number'
+        )
+        parser.add_argument(
+            '--outof', '-o', dest='outof',
+            help='How many workers there are'
+        )
+        parser.add_argument(
+            '--filter', '-f', dest='filter',
+            help='Filter jobs by fully qualified name'
+        )
+        parser.add_argument(
+            '--min_priority', '-p', dest='min_priority',
+            help='pick jobs with priority greater than min_priority'
+        )
 
     def handle(self, **options):
         """
