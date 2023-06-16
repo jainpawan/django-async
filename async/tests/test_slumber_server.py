@@ -1,6 +1,7 @@
 """
     Tests for the Slumber operations.
 """
+from __future__ import absolute_import
 from datetime import timedelta
 from simplejson import dumps, loads
 from mock import patch
@@ -8,6 +9,8 @@ from mock import patch
 from django.contrib.auth.models import User, Permission
 from django.test import TestCase
 from django.core.exceptions import ValidationError
+from six.moves import map
+from six.moves import range
 try:
     # No name 'timezone' in module 'django.utils'
     # pylint: disable=E0611
@@ -15,8 +18,7 @@ try:
 except ImportError:
     from datetime import datetime as timezone
 
-from async.models import Job, Group, Error
-from async.slumber_operations import Progress
+from ..models import Job, Group, Error
 
 
 # Instance of 'WSGIRequest' has no 'status_code' member
@@ -389,7 +391,7 @@ class TestProgress(WithUser, TestCase):
 
         self.assertIsNone(g1.latest_executed_job())
 
-        j1, j2, j3, j4, j5, j6 = map(create_job_series, range(0, 6))
+        j1, j2, j3, j4, j5, j6 = list(map(create_job_series, list(range(0, 6))))
         j1.executed = j1.added + timedelta(days=10)
         j1.save()
         j2.executed = j2.added + timedelta(days=10)

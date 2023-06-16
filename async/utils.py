@@ -1,21 +1,24 @@
 """
     Various Python utilities.
 """
+from __future__ import absolute_import
 from inspect import getmembers, getmodule, isfunction, ismethod
+import six
+from six.moves import range
 
 
 def full_name(item):
     """Return the full name of a something passed in so it can be retrieved
     later on.
     """
-    if isinstance(item, basestring):
+    if isinstance(item, six.string_types):
         return item
     if ismethod(item):
         module_name = full_name(dict(getmembers(item))['im_self'])
     else:
         module_name = getmodule(item).__name__
     if isfunction(item):
-        name = item.func_name
+        name = item.__name__
     else:
         name = item.__name__
     return '.'.join([module_name, name])
@@ -27,7 +30,7 @@ def object_at_end_of_path(path):
     """
     access_path = path.split('.')
     module = None
-    for index in xrange(1, len(access_path)):
+    for index in range(1, len(access_path)):
         try:
             # import top level module
             module_name = '.'.join(access_path[:-index])

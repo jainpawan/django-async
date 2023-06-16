@@ -1,6 +1,8 @@
 """
     Django manage.py command to show the queue health
 """
+from __future__ import absolute_import
+from __future__ import print_function
 from django.core.management.base import BaseCommand
 from simplejson import dumps
 
@@ -17,5 +19,5 @@ class Command(BaseCommand):
     def handle(self, **options):
         """Command implementation.
         """
-        print dumps(health())
+        print(dumps(health()))
 

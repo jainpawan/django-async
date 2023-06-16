@@ -1,11 +1,12 @@
 """
     Tests for the flush queue management command.
 """
+from __future__ import absolute_import
 from django.test import TestCase
 from django.core import management
 
-from async.api import schedule
-from async.models import Job, Group
+from ..api import schedule
+from ..models import Job, Group
 
 
 def do_job():

@@ -1,9 +1,12 @@
 """
     Django Async models.
 """
+from __future__ import absolute_import
+from __future__ import print_function
 from datetime import  timedelta
 from django.db import models, transaction
 from django.db.models import Count, Q
+import six
 try:
     # No name 'timezone' in module 'django.utils'
     # pylint: disable=E0611
@@ -16,9 +19,9 @@ from hashlib import sha1
 from simplejson import dumps, loads
 from traceback import format_exc
 
-from async.logger import _logger
-from async.utils import object_at_end_of_path, non_unicode_kwarg_keys
-from async.command_stats import StatBaseCommand
+from .logger import _logger
+from .utils import object_at_end_of_path, non_unicode_kwarg_keys
+from .command_stats import StatBaseCommand
 from django.core.exceptions import ValidationError
 
 from raven.contrib.django.models import get_client
@@ -202,7 +205,7 @@ class Job(models.Model):
                     "Cannot add job [%s] to group [%s] because this group "
                         "has executed jobs." %
                             (self.name, self.group.reference))
-        self.identity = sha1(unicode(self)).hexdigest()
+        self.identity = sha1(six.text_type(self)).hexdigest()
         return super(Job, self).save(*a, **kw)
 
     def execute(self, **_meta):
@@ -213,7 +216,7 @@ class Job(models.Model):
         sbc = StatBaseCommand()
         sbc.command = self.name
         try:
-            _logger.info("%s %s", self.id, unicode(self))
+            _logger.info("%s %s", self.id, six.text_type(self))
             args = loads(self.args)
             kwargs = non_unicode_kwarg_keys(loads(self.kwargs))
             #Add priority and fairness to kwargs.
@@ -233,7 +236,7 @@ class Job(models.Model):
                 sbc._stats(success=True, stats_type="execute")
                 return result
             return transaction.atomic(execute)()
-        except Exception, exception:
+        except Exception as exception:
             self.started = None
             errors = 1 + self.errors.count()
             self.scheduled = (timezone.now() +
@@ -255,7 +258,7 @@ class Job(models.Model):
                 if c:
                     c.captureException(extra=info)
             except:
-                print "Unable to send sentry error. Check Sentry config."
+                print("Unable to send sentry error. Check Sentry config.")
             def record():
                 """Local function allows us to wrap these updates into a
                 transaction.

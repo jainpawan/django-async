@@ -1,10 +1,11 @@
 """
     Async Slumber server configuration
 """
+from __future__ import absolute_import
 from slumber import configure
 
-from async.models import Job, Group
-from async.slumber_operations import Schedule, Progress
+from .models import Job, Group
+from .slumber_operations import Schedule, Progress
 
 
 configure(Job, operations_extra=[

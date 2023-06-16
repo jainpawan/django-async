@@ -1,14 +1,15 @@
 """
     Implementation of the Slumber operations.
 """
+from __future__ import absolute_import
 from django.shortcuts import Http404
 from django.db.models import Count
 from slumber.operations import ModelOperation, InstanceOperation
 from slumber.server.http import require_user, require_permission
-from urllib import quote
+from six.moves.urllib.parse import quote
 
-from async import schedule
-from async.models import Group
+from . import schedule
+from .models import Group
 
 
 # Method could be a function

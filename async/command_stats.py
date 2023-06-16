@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 import sys
 import traceback
 import time
@@ -67,6 +68,6 @@ def push_statsd(func):
         sbc = StatBaseCommand()
         sbc.command = function
         job = func(function, *args, **kwargs)
-        sbc._schedule_deschedule_stats(func.func_name)
+        sbc._schedule_deschedule_stats(func.__name__)
         return job
     return wrapper

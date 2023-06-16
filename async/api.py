@@ -1,6 +1,8 @@
 """
     Schedule the execution of an async task.
 """
+from __future__ import absolute_import
+from __future__ import print_function
 from datetime import timedelta
 # No name 'sha1' in module 'hashlib'
 # pylint: disable=E0611
@@ -8,6 +10,7 @@ from hashlib import sha1
 from simplejson import dumps
 
 from django.db.models import Q
+import six
 try:
     # No name 'timezone' in module 'django.utils'
     # pylint: disable=E0611
@@ -15,10 +18,10 @@ try:
 except ImportError: # pragma: no cover
     from datetime import datetime as timezone
 
-from async.models import Error, Job, Group
-from async.models import ErrorArchive, JobArchive
-from async.utils import full_name
-from async.command_stats import push_statsd
+from .models import Error, Job, Group
+from .models import ErrorArchive, JobArchive
+from .utils import full_name
+from .command_stats import push_statsd
 from time import sleep
 
 def _get_now():
@@ -58,7 +61,7 @@ def deschedule(function, args=None, kwargs=None):
         name=full_name(function),
             args=dumps(args or []), kwargs=dumps(kwargs or {}))
     mark_cancelled = Job.objects.filter(executed=None,
-        identity=sha1(unicode(job)).hexdigest())
+        identity=sha1(six.text_type(job)).hexdigest())
     mark_cancelled.update(cancelled=_get_now())
 
 
@@ -86,7 +89,7 @@ def archive_old_jobs(archive_jobs_before_days=7):
     counter = 1
     max_counter = 300
     while more_jobs_to_be_archived and counter < max_counter:
-        print 'archiving jobs...', counter*batch_size
+        print('archiving jobs...', counter*batch_size)
         sleep(5)
         counter += 1
         to_be_archived_jobs = Job.objects.filter(Q(group__isnull=True), archive_job)
@@ -97,7 +100,7 @@ def archive_old_jobs(archive_jobs_before_days=7):
             more_jobs_to_be_archived = False
         bulk_create_batch = []
         for job in to_be_archived_jobs:
-            print 'archiving job...', job.id
+            print('archiving job...', job.id)
             #Copy finished jobs and errors here.
             archived_job = JobArchive(
                 job_id=job.id, name=job.name,
@@ -123,7 +126,7 @@ def archive_old_jobs(archive_jobs_before_days=7):
                 bulk_create_batch.append(archived_job)
         JobArchive.objects.bulk_create(bulk_create_batch)
         delete_ids = [_.id for _ in to_be_archived_jobs]
-        print 'deleting...', len(delete_ids), delete_ids[0], delete_ids[-1]
+        print('deleting...', len(delete_ids), delete_ids[0], delete_ids[-1])
         Job.objects.filter(id__in=delete_ids).delete()
 
 

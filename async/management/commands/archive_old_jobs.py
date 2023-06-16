@@ -3,8 +3,9 @@
 """
 from __future__ import print_function
 
-from async.command_stats import StatBaseCommand
-from async.api import archive_old_jobs
+from __future__ import absolute_import
+from ...command_stats import StatBaseCommand
+from ...api import archive_old_jobs
 
 
 class Command(StatBaseCommand):

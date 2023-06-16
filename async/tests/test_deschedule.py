@@ -1,14 +1,16 @@
 """
     Test the deschedule API.
 """
+from __future__ import absolute_import
 from django.test import TestCase
 # No name 'sha1' in module 'hashlib'
 # pylint: disable=E0611
 from hashlib import sha1
 
-from async import schedule
-from async.api import deschedule
-from async.models import Job
+from .. import schedule
+from ..api import deschedule
+from ..models import Job
+import six
 
 
 def _example(*_a, **_kw):
@@ -27,7 +29,7 @@ class TestDeschedule(TestCase):
         job1 = schedule('async.tests.test_deschedule._example')
         job2 = Job(name='async.tests.test_deschedule._example',
             args="[]", kwargs="{}")
-        self.assertEqual(job1.identity, sha1(unicode(job2)).hexdigest())
+        self.assertEqual(job1.identity, sha1(six.text_type(job2)).hexdigest())
 
     def test_deschedule_by_name(self):
         """We must be able to deschedule a job by giving its name.

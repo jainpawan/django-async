@@ -1,9 +1,10 @@
 """
     Test the schedule API.
 """
+from __future__ import absolute_import
 from django.test import TestCase
 
-from async import schedule
+from .. import schedule
 
 
 def _example():

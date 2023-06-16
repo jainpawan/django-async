@@ -1,8 +1,11 @@
 """
     Test for apis..
 """
+from __future__ import absolute_import
 from django.test import TestCase
 from django.core import management
+from six.moves import map
+from six.moves import range
 try:
     # No name 'timezone' in module 'django.utils'
     # pylint: disable=E0611
@@ -12,8 +15,8 @@ except ImportError:
 
 import datetime
 
-from async import api
-from async.models import Job, Group, Error
+from .. import api
+from ..models import Job, Group, Error
 from mock import patch, Mock
 
 
@@ -109,10 +112,7 @@ class TestRemoveOldJobs(TestCase):
         # Current jobs should be valid only
         # - latest remove_old_jobs that does not execute yet -> 1
         # - latest remove_old_jobs that was executed -> 1
-        not_expected_result = filter(
-            lambda x: x in jobs_must_gone_ids,
-            Job.objects.filter(name=job_name).values_list('id', flat=True)
-        )
+        not_expected_result = [x for x in Job.objects.filter(name=job_name).values_list('id', flat=True) if x in jobs_must_gone_ids]
         self.assertEqual(len(not_expected_result), 0)
         self.assertEqual(Job.objects.filter(name=job_name).count(), 2)
         self.assertEqual(
@@ -128,7 +128,7 @@ class TestRemoveOldJobs(TestCase):
         mock_get_today_dt.return_value = (
             get_now() - datetime.timedelta(days=60))
 
-        j1, j2, j3 = map(self.create_job, range(3))
+        j1, j2, j3 = list(map(self.create_job, list(range(3))))
 
         j1.executed = get_d_before_dt_by_days(
             mock_get_today_dt.return_value, 30)
@@ -158,7 +158,7 @@ class TestRemoveOldJobs(TestCase):
         test_base_dt = get_now() - datetime.timedelta(days=60)
         mock_get_today_dt.return_value = test_base_dt
 
-        j1, j2 = map(self.create_job, range(2))
+        j1, j2 = list(map(self.create_job, list(range(2))))
         j1.executed = test_base_dt - datetime.timedelta(days=31)
         j1.save()
 
@@ -243,7 +243,7 @@ class TestRemoveOldJobs(TestCase):
         mock_get_today_dt.return_value = (
             get_now() - datetime.timedelta(days=60))
 
-        j1, j2, j3 = map(self.create_job, range(3))
+        j1, j2, j3 = list(map(self.create_job, list(range(3))))
 
         j1.cancelled = get_d_before_dt_by_days(
             mock_get_today_dt.return_value, 30)
@@ -273,7 +273,7 @@ class TestRemoveOldJobs(TestCase):
         mock_get_today_dt.return_value = (
             get_now() - datetime.timedelta(days=60))
 
-        j1, j2, j3, j4, j5, j6 = map(self.create_job, range(6))
+        j1, j2, j3, j4, j5, j6 = list(map(self.create_job, list(range(6))))
 
         j1.executed = get_d_before_dt_by_days(
             mock_get_today_dt.return_value, 30)

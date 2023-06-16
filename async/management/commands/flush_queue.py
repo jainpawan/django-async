@@ -1,7 +1,12 @@
 """
     Django Async management commands.
 """
-from async.command_stats import StatBaseCommand
+from __future__ import absolute_import
+from __future__ import print_function
+from ...command_stats import StatBaseCommand
+from six.moves import filter
+import six
+from six.moves import range
 try:
     # No name 'timezone' in module 'django.utils'
     # pylint: disable=E0611
@@ -13,7 +18,7 @@ from lockfile import FileLock, AlreadyLocked
 import os
 import md5
 
-from async.models import Job
+from ...models import Job
 from django.db.models import Q
 
 
@@ -22,8 +27,8 @@ def release_locks(locks):
         try:
             l.release()
         except Exception as e:
-            print e
-            print "Error trying to release lock:", l
+            print(e)
+            print("Error trying to release lock:", l)
 
 def acquire_lock(prefix, filter):
     """Return a decorator for the given lock name
@@ -43,7 +48,7 @@ def acquire_lock(prefix, filter):
                     lock.acquire(timeout=-1)
                     acquired_locks.append(lock)
                 except AlreadyLocked: # pragma: no cover
-                    print 'Lock is already set, aborting:', l
+                    print('Lock is already set, aborting:', l)
                     release_locks(acquired_locks)
                     raise Exception('Lock is already set, aborting.', l)
             try:
@@ -57,20 +62,20 @@ def get_fairness_items(location):
     if not os.path.isfile(location):
         return []
 
-    f = file(location, 'r+')
+    f = open(location, 'r+')
     lines = f.read()
     f.close()
-    return filter(bool, lines.split(","))
+    return list(filter(bool, lines.split(",")))
 
 def add_fairness_items(location, item):
     if item is None:
         return
-    f = file(location, 'a')
+    f = open(location, 'a')
     lines = f.write(",%s" % item)
     f.close()
 
 def clear_fairness_items(location):
-    f = file(location, 'w')
+    f = open(location, 'w')
     f.close()
 
 def run_queue(which, outof, limit, name_filter, min_priority):
@@ -81,7 +86,7 @@ def run_queue(which, outof, limit, name_filter, min_priority):
         right way.
     """
     location = 'last_processed_items_%s_%s_%s.dat' % (which, outof, md5.new(name_filter).hexdigest())
-    for _ in xrange(limit):
+    for _ in range(limit):
         now = timezone.now()
         def run(jobs):
             """Run the jobs handed to it
@@ -92,7 +97,7 @@ def run_queue(which, outof, limit, name_filter, min_priority):
                             job.group.final.pk == job.pk):
                         if not job.group.has_completed(job):
                             continue
-                    print "%s: %s: %s" % (job.id, unicode(job), job.fairness)
+                    print("%s: %s: %s" % (job.id, six.text_type(job), job.fairness))
                     add_fairness_items(location, job.fairness)
                     job.execute()
                     return False
@@ -116,7 +121,7 @@ def run_queue(which, outof, limit, name_filter, min_priority):
                 #If we had some fairness filter, try again after clearing the filter.
                 if fairness_items:
                     break
-                print "No jobs to execute"
+                print("No jobs to execute")
                 return
             if run(candiates_qs.filter(scheduled__lte=now, priority=priority)
                     .exclude(fairness__in=fairness_items)

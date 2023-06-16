@@ -1,8 +1,9 @@
 """
     Django admin.
 """
+from __future__ import absolute_import
 from django.contrib import admin
-from async.models import Error, Job, Group
+from .models import Error, Job, Group
 
 
 class ErrorInline(admin.TabularInline):

@@ -1,11 +1,12 @@
 """
     Tests for task execution.
 """
+from __future__ import absolute_import
 from django.contrib.auth.models import User
 from django.test import TransactionTestCase
 
-from async import schedule
-from async.models import Job
+from .. import schedule
+from ..models import Job
 
 
 # Redefining name '_EXECUTED' from outer scope
