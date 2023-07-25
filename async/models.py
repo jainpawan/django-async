@@ -193,8 +193,13 @@ class Job(models.Model):
             ['%s=%s' % (k, repr(v)) for k, v in loads(self.kwargs).items()])
         return u'%s(%s)' % (self.name, args)
     
-    def get_string(self):
-        return self.__unicode__()
+    def get_self_identity(self):
+        self_name = None
+        if six.PY2:
+            self_name = self.__unicode__()
+        else:
+            self_name = self.__unicode__().encode('utf-8')
+        return sha1(self_name).hexdigest()
 
     def save(self, *a, **kw):
         # Stop us from cheating by adding the new jobs to the old group.
@@ -208,7 +213,7 @@ class Job(models.Model):
                     "Cannot add job [%s] to group [%s] because this group "
                         "has executed jobs." %
                             (self.name, self.group.reference))
-        self.identity = sha1(self.get_string()).hexdigest()
+        self.identity = self.get_self_identity()
         return super(Job, self).save(*a, **kw)
 
     def execute(self, **_meta):
