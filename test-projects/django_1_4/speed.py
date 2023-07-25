@@ -13,8 +13,14 @@ from async.models import Group
 def fast_job(*args):
     pass
 
+def get_string(number):
+    try:
+        return unicode(number)
+    except Exception:
+        return str(number)
+
 def make_group(number):
-    group = Group.objects.create(reference=unicode(number))
+    group = Group.objects.create(reference=get_string(number))
     outof = number * 100
     for index in range(1, outof):
         schedule(fast_job, args=[number, index, outof], group=group)
