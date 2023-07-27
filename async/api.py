@@ -61,7 +61,7 @@ def deschedule(function, args=None, kwargs=None):
         name=full_name(function),
             args=dumps(args or []), kwargs=dumps(kwargs or {}))
     mark_cancelled = Job.objects.filter(executed=None,
-        identity=sha1(six.text_type(job)).hexdigest())
+        identity=job.get_self_identity())
     mark_cancelled.update(cancelled=_get_now())
 
 
