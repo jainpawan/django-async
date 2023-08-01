@@ -5,8 +5,8 @@ from .models import Error
 
 
 class ErrorChangeForm(forms.ModelForm):
-    job = forms.CharField(max_length=64, required=False)
+    job = forms.CharField(max_length=64, required=True)
 
     class Meta:
         model = Error
-        fields = "__all__"
+        fields = ['job']

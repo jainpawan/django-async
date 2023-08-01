@@ -46,7 +46,7 @@ class GroupAdmin(admin.ModelAdmin):
 
 
 class ErrorAdmin(admin.ModelAdmin):
-    def get_form():
+    def get_form(self, request, *args, **kwargs):
         return admin_forms.ErrorChangeForm
 
 
