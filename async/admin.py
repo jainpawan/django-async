@@ -4,6 +4,7 @@
 from __future__ import absolute_import
 from django.contrib import admin
 from .models import Error, Job, Group
+from . import admin_forms
 
 
 class ErrorInline(admin.TabularInline):
@@ -43,7 +44,13 @@ class GroupAdmin(admin.ModelAdmin):
 
     list_display = ['__unicode__', 'description', executed_jobs, unexecuted_jobs]
 
-admin.site.register(Error)
+
+class ErrorAdmin(admin.ModelAdmin):
+    def get_form():
+        return admin_forms.ErrorChangeForm
+
+
+admin.site.register(Error, ErrorAdmin)
 admin.site.register(Job, JobAdmin)
 admin.site.register(Group, GroupAdmin)
 
