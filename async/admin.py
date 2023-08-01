@@ -46,6 +46,8 @@ class GroupAdmin(admin.ModelAdmin):
 
 
 class ErrorAdmin(admin.ModelAdmin):
+    readonly_fields = ('exception', 'traceback')
+
     def get_form(self, request, *args, **kwargs):
         return admin_forms.ErrorChangeForm
 
