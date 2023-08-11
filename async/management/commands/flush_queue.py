@@ -16,7 +16,7 @@ except ImportError: # pragma: no cover
 from optparse import make_option
 from lockfile import FileLock, AlreadyLocked
 import os
-import md5
+from hashlib import md5
 
 from ...models import Job
 from django.db.models import Q
@@ -85,7 +85,7 @@ def run_queue(which, outof, limit, name_filter, min_priority):
         This implementation is pretty ugly, but does behave in the
         right way.
     """
-    location = 'last_processed_items_%s_%s_%s.dat' % (which, outof, md5.new(name_filter).hexdigest())
+    location = 'last_processed_items_%s_%s_%s.dat' % (which, outof, md5(name_filter.encode()).hexdigest())
     for _ in range(limit):
         now = timezone.now()
         def run(jobs):
