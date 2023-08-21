@@ -38,6 +38,9 @@ class Group(models.Model):
 
     def __unicode__(self):
         return u'%s' % self.reference
+    
+    def __str__(self):
+        return self.__unicode__()
 
     def save(self, *args, **kwargs):
         # We can't create a new group with that reference
@@ -160,6 +163,9 @@ class ErrorArchive(models.Model):
 
     def __unicode__(self):
         return u'%s : %s' % (self.executed, self.exception)
+    
+    def __str__(self):
+        return self.__unicode__()
 
 
 
@@ -192,6 +198,9 @@ class Job(models.Model):
         args = ', '.join([repr(s) for s in loads(self.args)] +
             ['%s=%s' % (k, repr(v)) for k, v in loads(self.kwargs).items()])
         return u'%s(%s)' % (self.name, args)
+
+    def __str__(self):
+        return self.__unicode__()
     
     def get_self_identity(self):
         self_name = None
