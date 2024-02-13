@@ -19,8 +19,8 @@ class TestSchedule(TestCase):
     def test_schedule_by_name(self):
         """We must be able to schedule a job by giving its name.
         """
-        job = schedule('async.tests.test_schedule._example')
-        self.assertEqual(job.name, 'async.tests.test_schedule._example')
+        job = schedule('django_async.tests.test_schedule._example')
+        self.assertEqual(job.name, 'django_async.tests.test_schedule._example')
 
     def test_schedule_by_function(self):
         """We must be able to schedule a job by giving a function.
@@ -28,7 +28,7 @@ class TestSchedule(TestCase):
         job = schedule(_example)
         # Different versions of Django will import this file differently
         self.assertTrue(job.name.endswith(
-            'async.tests.test_schedule._example'))
+            'django_async.tests.test_schedule._example'))
 
     def test_schedule_in_group(self):
         """Make sure that a group is created if it doesn't already exist.

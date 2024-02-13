@@ -37,14 +37,14 @@ class TestRemoveOldJobs(TestCase):
         Error.objects.create(job=job, exception='Error', traceback='code stack')
         return job
 
-    @patch('async.api._get_now')
+    @patch('django_async.api._get_now')
     def test_job_reschedule_duration(self, mock_get_today_dt):
         """Test if next schedule with run in 8 hrs
         """
 
         today_dt = timezone.now()
         mock_get_today_dt.return_value = today_dt
-        job_name = 'async.api.remove_old_jobs'
+        job_name = 'django_async.api.remove_old_jobs'
 
         # Run commands in func remove_old_jobs
         # when it's done will create new job with same name
@@ -60,7 +60,7 @@ class TestRemoveOldJobs(TestCase):
         diff = (expected_job.scheduled - today_dt).total_seconds()/3600.
         self.assertTrue(diff == 8.0)
 
-    @patch('async.api._get_now')
+    @patch('django_async.api._get_now')
     def test_job_reschedule(self, mock_get_today_dt):
         """Test deal with only remove_old_jobs job
         - it should remove old remove_old_jobs job
@@ -69,7 +69,7 @@ class TestRemoveOldJobs(TestCase):
 
         today_dt = timezone.now()
         mock_get_today_dt.return_value = today_dt
-        job_name = 'async.api.remove_old_jobs'
+        job_name = 'django_async.api.remove_old_jobs'
 
         # Run commands in func remove_old_jobs
         # when it's done will create new job with same name
@@ -121,7 +121,7 @@ class TestRemoveOldJobs(TestCase):
         self.assertEqual(
             Job.objects.filter(name=job_name, executed__isnull=True).count(), 1)
 
-    @patch('async.api._get_now')
+    @patch('django_async.api._get_now')
     def test_remove_jobs(self, mock_get_today_dt):
         """ job name job-0 must be removed after flush_queue run.
         """
@@ -151,7 +151,7 @@ class TestRemoveOldJobs(TestCase):
         self.assertEqual(
             Job.objects.filter(name__in=['job-1', 'job-2']).count(), 0)
 
-    @patch('async.api._get_now')
+    @patch('django_async.api._get_now')
     def test_remove_old_job_with_no_param_sent(self, mock_get_today_dt):
         """Test in case of no parameter sent to remove_old_jobs
         """
@@ -202,7 +202,7 @@ class TestRemoveOldJobs(TestCase):
         api.remove_old_jobs()
 
         self.assertEqual(Job.objects.all().count(), 1, Job.objects.all())
-        self.assertEqual(Job.objects.all()[0].name, 'async.api.remove_old_jobs')
+        self.assertEqual(Job.objects.all()[0].name, 'django_async.api.remove_old_jobs')
         self.assertEqual(Group.objects.all().count(), 0, Group.objects.all())
         self.assertEqual(Error.objects.all().count(), 0, Error.objects.all())
 
@@ -236,7 +236,7 @@ class TestRemoveOldJobs(TestCase):
         self.assertEqual(Group.objects.all().count(), 1, Group.objects.all())
         self.assertEqual(Error.objects.all().count(), 2, Error.objects.all())
 
-    @patch('async.api._get_now')
+    @patch('django_async.api._get_now')
     def test_remove__cancelled_jobs(self, mock_get_today_dt):
         """ job name job-0 must be removed after flush_queue run.
         """
@@ -266,7 +266,7 @@ class TestRemoveOldJobs(TestCase):
         self.assertEqual(
             Job.objects.filter(name__in=['job-1', 'job-2']).count(), 0)
 
-    @patch('async.api._get_now')
+    @patch('django_async.api._get_now')
     def test_remove__mixing_jobs(self, mock_get_today_dt):
         """ job name job-0 must be removed after flush_queue run.
         """
@@ -328,7 +328,7 @@ class TestRemoveOldJobs(TestCase):
         api.remove_old_jobs()
 
         self.assertEqual(Job.objects.all().count(), 1, Job.objects.all())
-        self.assertEqual(Job.objects.all()[0].name, 'async.api.remove_old_jobs')
+        self.assertEqual(Job.objects.all()[0].name, 'django_async.api.remove_old_jobs')
         self.assertEqual(Group.objects.all().count(), 0, Group.objects.all())
         self.assertEqual(Error.objects.all().count(), 0, Error.objects.all())
 

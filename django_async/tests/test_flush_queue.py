@@ -56,7 +56,7 @@ class TestFlushQueue(TestCase):
             self.assertIsNone(j2.executed)
 
     def test_namefilter(self):
-        management.call_command('flush_queue', filter='async.tests.test_flush_queue.do_job2')
+        management.call_command('flush_queue', filter='django_async.tests.test_flush_queue.do_job2')
         j1 = Job.objects.get(pk=self.j1.pk)
         j3 = Job.objects.get(pk=self.j3.pk)
         self.assertIsNone(j1.executed)

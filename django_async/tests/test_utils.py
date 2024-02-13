@@ -3,7 +3,7 @@
 """
 from django.test import TestCase
 
-from async.utils import object_at_end_of_path
+from django_async.utils import object_at_end_of_path
 
 
 class TestFetchingMethod(TestCase):

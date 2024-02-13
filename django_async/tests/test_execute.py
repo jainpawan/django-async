@@ -52,7 +52,7 @@ class TestExecution(TransactionTestCase):
         """Execute a basic function.
         """
         job = schedule(_function,
-            args=['async-test-user'], kwargs={'result': 'something'})
+            args=['django_async-test-user'], kwargs={'result': 'something'})
         self.assertEqual(job.execute(), "something")
         self.assertEqual(_EXECUTED,
             (('async-test-user',), {'result': 'something'}))
@@ -77,7 +77,7 @@ class TestExecution(TransactionTestCase):
         self.assertEqual(job.errors.count(), 1)
         error = job.errors.all()[0]
         self.assertIn('AssertionError', error.exception)
-        self.assertIn('async/tests/test_execute.py', error.traceback)
+        self.assertIn('django_async/tests/test_execute.py', error.traceback)
         self.assertIsNotNone(job.scheduled)
         self.assertEqual(
             User.objects.filter(username='async-test-user').count(), 0)

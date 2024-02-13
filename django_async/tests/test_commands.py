@@ -128,7 +128,7 @@ class TestHealth(TestCase):
         """Excecute command.
         """
         with patch(
-                'async.management.commands.queue_health.dumps',
+                'django_async.management.commands.queue_health.dumps',
                 lambda x: self.assertEqual(x, health())):
             management.call_command('queue_health')
 

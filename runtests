@@ -14,14 +14,14 @@ function check_worked {
 workon async_1.3
 cd test-projects/django_1_3
 echo Django 1.3
-check_worked python -tt manage.py test async
+check_worked python -tt manage.py test django_async
 
 cd ../..
-check_worked pylint --rcfile=pylintrc --output-format=colorized async
+check_worked pylint --rcfile=pylintrc --output-format=colorized django_async
 
 workon async_1.4
 cd test-projects/django_1_4
 echo "Django 1.4 (USE_TZ=False)"
-check_worked python manage.py test async
+check_worked python manage.py test django_async
 echo "Django 1.4 (USE_TZ=True)"
-check_worked python manage.py test --settings=django_1_4.settings.usetz async
+check_worked python manage.py test --settings=django_1_4.settings.usetz django_async

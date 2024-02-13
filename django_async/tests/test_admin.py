@@ -13,13 +13,13 @@ class TestJobAdmin(TestCase):
 
     def test_display_group__have_group(self):
         group = Group.latest_group_by_reference('nothing')
-        job = schedule('async.tests.test_admin.TestJobAdmin.do_nothing', group=group)
+        job = schedule('django_async.tests.test_admin.TestJobAdmin.do_nothing', group=group)
 
         group_to_be_displayed = display_group(job)
         self.assertEqual(group_to_be_displayed, group.reference)
 
     def test_display_group__do_not_have_group(self):
-        job = schedule('async.tests.test_admin.TestJobAdmin.do_nothing')
+        job = schedule('django_async.tests.test_admin.TestJobAdmin.do_nothing')
 
         group = display_group(job)
         self.assertEqual(group, None)

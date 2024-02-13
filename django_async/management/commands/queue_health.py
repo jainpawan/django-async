@@ -6,7 +6,7 @@ from __future__ import print_function
 from django.core.management.base import BaseCommand
 from simplejson import dumps
 
-from async.api import health
+from django_async.api import health
 
 
 class Command(BaseCommand):

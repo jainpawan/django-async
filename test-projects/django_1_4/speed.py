@@ -6,8 +6,8 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "django_1_4.settings")
 # Add the top level to the path so we can find async_exec
 sys.path.append('../..')
 
-from async.api import schedule
-from async.models import Group
+from django_async.api import schedule
+from django_async.models import Group
 
 
 def fast_job(*args):

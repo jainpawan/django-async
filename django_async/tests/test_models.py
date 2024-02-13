@@ -29,16 +29,16 @@ class TestJob(TransactionTestCase):
     def test_model_creation(self):
         """Make sure schedule API works.
         """
-        job = schedule('async.tests.test_models._fn')
+        job = schedule('django_async.tests.test_models._fn')
         self.assertEqual(Job.objects.all().count(), 1)
-        self.assertEqual(six.text_type(job), "async.tests.test_models._fn()")
+        self.assertEqual(six.text_type(job), "django_async.tests.test_models._fn()")
         self.assertEqual(job.identity,
             '289dbff9c1bd746fc444a20d396986857a6e8f04')
 
     def test_model_creation_with_no_group(self):
         """Make sure schedule API works with no group.
         """
-        job = schedule('async.tests.test_models._fn')
+        job = schedule('django_async.tests.test_models._fn')
         self.assertEqual(Job.objects.all().count(), 1)
         self.assertEqual(job.group, None)
 
@@ -48,7 +48,7 @@ class TestJob(TransactionTestCase):
         group = Group.objects.create(
             reference='test-group',
             description='for testing')
-        job = schedule('async.tests.test_models._fn')
+        job = schedule('django_async.tests.test_models._fn')
         job.group = group
         job.save()
 
@@ -59,7 +59,7 @@ class TestJob(TransactionTestCase):
         """Make sure that the identity we get is the same as in another
         test when given the same arguments.
         """
-        job = schedule('async.tests.test_models._fn')
+        job = schedule('django_async.tests.test_models._fn')
         self.assertEqual(job.identity,
             '289dbff9c1bd746fc444a20d396986857a6e8f04')
 
@@ -67,35 +67,35 @@ class TestJob(TransactionTestCase):
         """Make sure unicode handling deals with args properly.
         """
         self.assertEqual(six.text_type(schedule(
-                'async.tests.test_models._fn', args=['argument'])),
-            "async.tests.test_models._fn('argument')")
+                'django_async.tests.test_models._fn', args=['argument'])),
+            "django_async.tests.test_models._fn('argument')")
         self.assertEqual(six.text_type(schedule(
-                'async.tests.test_models._fn', args=['a1', 'a2'])),
-            "async.tests.test_models._fn('a1', 'a2')")
+                'django_async.tests.test_models._fn', args=['a1', 'a2'])),
+            "django_async.tests.test_models._fn('a1', 'a2')")
         self.assertEqual(six.text_type(schedule(
-                'async.tests.test_models._fn', args=[1, 2])),
-            'async.tests.test_models._fn(1, 2)')
+                'django_async.tests.test_models._fn', args=[1, 2])),
+            'django_async.tests.test_models._fn(1, 2)')
         self.assertEqual(six.text_type(schedule(
-                'async.tests.test_models._fn', args=[dict(k='v', x=None)])),
-            "async.tests.test_models._fn({'x': None, 'k': 'v'})")
+                'django_async.tests.test_models._fn', args=[dict(k='v', x=None)])),
+            "django_async.tests.test_models._fn({'x': None, 'k': 'v'})")
 
     def test_unicode_with_kwargs(self):
         """Make sure unicode handling deals with kwargs properly.
         """
-        job = schedule('async.tests.test_models._fn',
+        job = schedule('django_async.tests.test_models._fn',
             kwargs=dict(k='v', x=None))
         self.assertEqual(six.text_type(job),
-            "async.tests.test_models._fn(x=None, k='v')")
+            "django_async.tests.test_models._fn(x=None, k='v')")
         self.assertEqual(job.identity,
             '60941ebcc096c0223ba1db02b3d256f19ba553a3')
 
     def test_unicode_with_args_and_kwargs(self):
         """Make sure unicode handling deals with kwargs properly.
         """
-        job = schedule('async.tests.test_models._fn',
+        job = schedule('django_async.tests.test_models._fn',
             args=['argument'], kwargs=dict(k='v', x=None))
         self.assertEqual(six.text_type(job),
-            "async.tests.test_models._fn('argument', x=None, k='v')")
+            "django_async.tests.test_models._fn('argument', x=None, k='v')")
         self.assertEqual(job.identity,
             '2ce2bb7935439a6ab3f111882f359a06b36bf995')
 
@@ -107,7 +107,7 @@ class TestError(TestCase):
     def test_unicode(self):
         """Make sure the that the Unicode form of the Error works.
         """
-        job = schedule('async.tests.test_models._fn')
+        job = schedule('django_async.tests.test_models._fn')
         error = Error.objects.create(job=job, exception="Exception text")
         self.assertTrue(
             six.text_type(error).endswith(u' : Exception text'), six.text_type(error))
@@ -254,7 +254,7 @@ class TestGroup(TestCase):
         self.j1.executed = timezone.now()
         self.j1.save()
 
-        job = schedule('async.tests.test_models._fn',
+        job = schedule('django_async.tests.test_models._fn',
             group=self.g1.reference)
         self.assertEqual(job.group.reference, self.g1.reference)
         self.assertNotEqual(job.group.pk, self.g1.pk)
@@ -262,7 +262,7 @@ class TestGroup(TestCase):
     def test_schedule_passing_group_instance(self):
         """ Scheduling a job passing in a group object works.
         """
-        job = schedule('async.tests.test_models._fn',
+        job = schedule('django_async.tests.test_models._fn',
             group=self.g1)
         self.assertEqual(job.group.pk, self.g1.pk)
 
