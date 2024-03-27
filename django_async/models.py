@@ -26,6 +26,7 @@ from django.core.exceptions import ValidationError
 
 from raven.contrib.django.models import get_client
 
+
 class Group(models.Model):
     """
         A group for jobs that need to be executed.
@@ -130,6 +131,10 @@ class Group(models.Model):
             group = Group.objects.create(reference=reference)
         return group
 
+    class Meta:
+        db_table = "async_group"
+
+
 class JobArchive(models.Model):
     job_id = models.IntegerField(primary_key=True)
     name = models.CharField(max_length=100, blank=False)
@@ -150,6 +155,10 @@ class JobArchive(models.Model):
 
     fairness = models.IntegerField(null=True, blank=True)
 
+    class Meta:
+        db_table = "async_jobarchive"
+
+
 class ErrorArchive(models.Model):
     """
         Recorded when an error happens during execution of a job.
@@ -166,6 +175,8 @@ class ErrorArchive(models.Model):
     def __str__(self):
         return self.__unicode__()
 
+    class Meta:
+        db_table = "async_errorarchive"
 
 
 class Job(models.Model):
@@ -285,6 +296,9 @@ class Job(models.Model):
             sbc._stats(success=False, stats_type="execute")
             raise
 
+    class Meta:
+        db_table = "async_job"
+
 
 class Error(models.Model):
     """
@@ -301,3 +315,5 @@ class Error(models.Model):
     def __str__(self):
         return self.__unicode__()
 
+    class Meta:
+        db_table = "async_error"
