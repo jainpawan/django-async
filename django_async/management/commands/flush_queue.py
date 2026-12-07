@@ -20,6 +20,8 @@ from hashlib import md5
 
 from ...models import Job
 from django.db.models import Q
+from django.db import Error as DatabaseError
+from traceback import format_exc
 
 
 def release_locks(locks):
@@ -78,9 +80,17 @@ def clear_fairness_items(location):
     f = open(location, 'w')
     f.close()
 
-def run_queue(which, outof, limit, name_filter, min_priority):
+def run_queue(which, outof, limit, name_filter, min_priority,
+              continue_on_error=False):
     """
         Code that actually executes the jobs in the queue.
+
+        By default the first job that raises stops the pass (the exception
+        propagates and the command exits). With continue_on_error the
+        failure is printed and the pass moves on to the next job: the job
+        has already recorded its error and rescheduled itself (see
+        Job.execute), so it will not be picked again in this pass. Database
+        errors still stop the pass, since the connection may be unusable.
 
         This implementation is pretty ugly, but does behave in the
         right way.
@@ -99,7 +109,15 @@ def run_queue(which, outof, limit, name_filter, min_priority):
                             continue
                     print("%s: %s: %s" % (job.id, six.text_type(job), job.fairness))
                     add_fairness_items(location, job.fairness)
-                    job.execute()
+                    try:
+                        job.execute()
+                    except DatabaseError:
+                        raise
+                    except Exception:
+                        if not continue_on_error:
+                            raise
+                        print("Job %s failed, continuing:\n%s" % (
+                            job.id, format_exc()))
                     return False
             return True
         fairness_items = get_fairness_items(location)
@@ -165,6 +183,12 @@ class Command(StatBaseCommand):
             '--min_priority', '-p', dest='min_priority',
             help='pick jobs with priority greater than min_priority'
         )
+        parser.add_argument(
+            '--continue-on-error', dest='continue_on_error',
+            action='store_true', default=False,
+            help='log a failing job and go on to the next one, instead of '
+                 'stopping the pass at the first failure'
+        )
 
     def handle(self, **options):
         """
@@ -175,5 +199,7 @@ class Command(StatBaseCommand):
         outof = int(options.get('outof') or 1)
         name_filter = str(options.get('filter') or '')
         min_priority = int(options.get('min_priority') or -21)
+        continue_on_error = bool(options.get('continue_on_error'))
         acquire_lock('async_flush_queue%s' % (which), name_filter)(
-            run_queue)(which, outof, jobs_limit, name_filter, min_priority)
+            run_queue)(which, outof, jobs_limit, name_filter, min_priority,
+                       continue_on_error)
