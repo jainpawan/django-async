@@ -76,6 +76,13 @@ def add_fairness_items(location, item):
     lines = f.write(",%s" % item)
     f.close()
 
+# How many candidate jobs run() fetches per query. It needs only the first
+# runnable one; the headroom is for jobs it skips (another worker's share
+# under --outof, or a group's final job whose group is not done). Without a
+# limit, every iteration fetched the whole priority bucket -- 17K full rows
+# for one dead hospital -- to run a single job.
+CANDIDATE_FETCH_LIMIT = 100
+
 def clear_fairness_items(location):
     f = open(location, 'w')
     f.close()
@@ -101,7 +108,7 @@ def run_queue(which, outof, limit, name_filter, min_priority,
         def run(jobs):
             """Run the jobs handed to it
             """
-            for job in jobs.iterator():
+            for job in jobs[:CANDIDATE_FETCH_LIMIT]:
                 if job.id % outof == which % outof:
                     if (job.group and job.group.final and
                             job.group.final.pk == job.pk):
